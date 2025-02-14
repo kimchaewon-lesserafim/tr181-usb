@@ -1,0 +1,15 @@
+%populate {
+        object USB.Interface {
+               instance add(1, "usb-Interface-1") {
+                        parameter Alias = "usb-Interface-1";
+                        parameter Name = "usb-Interface-1";
+               }
+        }
+        object USB.Port {
+               instance add(1, "usb-Port-1") {
+                        parameter Alias = "usb-Port-1";
+                        parameter Name = "usb-Port-1";
+                        parameter Standard = "2.0";
+               }
+        }
+}

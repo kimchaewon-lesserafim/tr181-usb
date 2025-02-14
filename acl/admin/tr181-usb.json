@@ -1,0 +1,34 @@
+{
+    "Device.USB.": {
+        "Order": 1,
+        "Param": "r--n"
+    },
+    "Device.USB.Interface.": {
+        "Order": 1,
+        "Param": "rwxn",
+        "Obj": "r-xn",
+        "InstantiatedObj": "r-xn",
+        "CommandEvent":"r-xn"
+    },
+    "Device.USB.Port.": {
+        "Order": 1,
+        "Param": "rwxn",
+        "Obj": "r-xn",
+        "InstantiatedObj": "r-xn",
+        "CommandEvent":"r-xn"
+    },
+    "Device.USB.USBHosts.Host.": {
+        "Order": 1,
+        "Param": "rwxn",
+        "Obj": "r-xn",
+        "InstantiatedObj": "r-xn",
+        "CommandEvent":"r-xn"
+    },
+    "Device.USB.USBHosts.Host.*.Device.": {
+        "Order": 1,
+        "Param": "r---",
+        "Obj": "r-xn",
+        "InstantiatedObj": "r-xn",
+        "CommandEvent":"r-xn"
+    }
+}

@@ -1,0 +1,29 @@
+object NetModel {
+    object Intf[] {
+        %unique %key string Alias;
+
+        object Query[] {
+            %read-only string ResultString;
+
+            variant getResult();
+        }
+
+        uint32 openQuery(%in %mandatory string subscriber,
+                         %in %mandatory string class);
+
+
+        void closeQuery(%in %mandatory string subscriber,
+                        %in %mandatory string class);
+    }
+}
+
+%populate {
+    object NetModel.Intf {
+        instance add("lo") {
+            object Query {
+                instance add(1){
+                }
+            }
+        }
+    }
+}

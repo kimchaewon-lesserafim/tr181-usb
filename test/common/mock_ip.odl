@@ -1,0 +1,16 @@
+object IP {
+    object Interface[] {
+        %unique %key string Alias;
+    }
+}
+
+%populate {
+    object IP.Interface {
+        instance add("wan") {
+        }
+        instance add("lan") {
+        }
+        instance add("guest") {
+        }
+    }
+}
