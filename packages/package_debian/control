@@ -1,0 +1,9 @@
+Source: tr181-usb
+Section: devel
+Priority: optional
+Maintainer: Sagemcom <support.sagemcom@sagemcom.com>
+
+Package: tr181-usb
+Architecture: amd64
+Depends: ${shlibs:Depends}
+Description: usb manager

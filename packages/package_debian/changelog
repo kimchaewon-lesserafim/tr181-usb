@@ -1,0 +1,11 @@
+tr181-usb (0.1.0) unstable; urgency=medium
+
+  * implement USB limited data model
+
+ -- Messaoud DOUDOU <messaoud.doudou@sagemcom.com>  Tue, 21 Nov 2023 14:12:50 +0000
+
+tr181-usb (0.0.0) unstable; urgency=medium
+
+  * Initial version
+
+ -- Messaoud Doudou <messaoud.doudou@sagemcom.com>  Thu, 11 Nov 2023 15:48:00 +0000

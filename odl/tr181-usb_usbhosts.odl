@@ -1,0 +1,326 @@
+%define {
+    select USB.USBHosts {
+
+        /**
+         * Table of CPE USB Host controllers.
+         *
+         * @version 1.0
+         */
+        %persistent object Host[] {
+            counted with HostNumberOfEntries;
+
+            /**
+             * Enables or disables the USB Host controller.
+             *
+             * @version 1.0
+             */
+            bool Enable;
+
+            /**
+             * A non-volatile handle used to reference this instance. Alias provides a mechanism for an ACS to label this instance for future reference.
+             *
+             * @version 1.0
+             */
+            %unique %key string Alias;
+
+            /**
+             * User-readable host controller name. 
+             *
+             * @version 1.0
+             */
+            %persistent string Name;
+
+            /**
+             * Type of USB Host Enumeration of:
+             * OHCI
+             * EHCI
+             * UHCI
+             * xHCI
+             *
+             * @version 1.0
+             */
+            %read-only string Type = "OHCI" {
+                on action validate call check_enum ["OHCI", "EHCI", "UHCI", "xHCI"];
+            }
+
+            /**
+             * When set to true, reset the Host Controller and apply the reset signaling 
+             * (see [Chapter 7.1.7.5/USB2.0]) to all of the Host Controller Hub downstream ports.
+             *
+             * @version 1.0
+             */
+            bool Reset;
+
+            /**
+             * When set to true, PowerManagementEnable enables the Host Controller to invoke 
+             * Power Management policy, i.e. controlled Suspend (see [USB2.0], Chapters 4.3.2, 7.1.7.6, and 11.9).
+             *
+             * @version 1.0
+             */
+            bool PowerManagementEnable;
+
+            /**
+             * USB specification version with which the controller complies. Example: "1.1". 
+             * Example: "1.1"
+             *
+             * @version 1.0
+             */
+            %persistent string USBVersion {
+                on action validate call check_maximum_length 4;
+            }
+
+            /**
+             * Table of connected USB devices.
+             * At most one entry in this table can exist with a given value for DeviceNumber.
+             *
+             * @version 1.0
+             */
+            %persistent object Device[] {
+                counted with DeviceNumberOfEntries;
+
+                /**
+                 * Device number on USB bus.
+                 *
+                 * @version 1.0
+                 */
+                %persistent uint32 DeviceNumber;
+
+                /**
+                 * USB specification version with which the device complies. Example: "1.1". 
+                 *
+                 * @version 1.0
+                 */
+                %persistent string USBVersion {
+                    on action validate call check_maximum_length 4;
+                }
+
+                /**
+                 * Class Code as assigned by USB-IF, type hexBinary­(1).
+                 * When 0x00, each device specifies its own class code. When 0xFF, the class code is vendor specified.
+                 *
+                 * @version 1.0
+                 */
+                %persistent string DeviceClass {
+                    default "";
+                    on action validate call matches_regexp "^[0-9a-fA-F]*$";
+                    on action validate call check_maximum_length 2;
+                }
+                /**
+                 * Subclass code (assigned by USB-IF), type hexBinary­(1).
+                 *
+                 * @version 1.0
+                 */
+                %persistent string DeviceSubClass {
+                    default "";
+                    on action validate call matches_regexp "^[0-9a-fA-F]*$";
+                    on action validate call check_maximum_length 2;
+                }
+
+                /**
+                 * Device release number.
+                 *
+                 * @version 1.0
+                 */
+                %persistent uint32 DeviceVersion;
+
+                /**
+                 * Protocol code (assigned by USB-IF), type hexBinary­(1).
+                 *
+                 * @version 1.0
+                 */
+                %persistent string DeviceProtocol {
+                    default "";
+                    on action validate call matches_regexp "^[0-9a-fA-F]*$";
+                    on action validate call check_maximum_length 2;
+                }
+
+                /**
+                 * Product ID (assigned by manufacturer).
+                 *
+                 * @version 1.0
+                 */
+                %persistent uint32 ProductID;
+
+                /**
+                 * Vendor ID (assigned by USB-IF).
+                 *
+                 * @version 1.0
+                 */
+                %persistent uint32 VendorID;
+
+                /**
+                 * Device Manufacturer string descriptor.
+                 *
+                 * @version 1.0
+                 */
+                %persistent string Manufacturer;
+
+                /**
+                 * Device Product Class string descriptor.
+                 *
+                 * @version 1.0
+                 */
+                %persistent string ProductClass;
+
+                /**
+                 * Device SerialNumber string descriptor.
+                 *
+                 * @version 1.0
+                 */
+                %persistent string SerialNumber;
+
+                /**
+                 * Hub port on parent device. 0 when no parent.
+                 *
+                 * @version 1.0
+                 */
+                %persistent uint32 Port;
+
+                /**
+                 * The value MUST be the Path Name of a row in the USB.Port. table. 
+                 * If the referenced object is deleted, the parameter value MUST be set to an empty string.
+                 * This is a reference to the USB host device to which this (external) USB device is connected.
+                 *
+                 * @version 1.0
+                 */
+                %persistent string USBPort;
+
+                /**
+                 * Speed of the USB device. Enumeration of:
+                 * 
+                 * Low (1.5 Mbits/sec (187.5 KB/sec) defined in [USB1.0])
+                 * Full (12 Mbits/sec (1.5 MB/sec) defined in [USB1.0])
+                 * High (480 Mbits/sec (60 MB/sec) defined in [USB2.0])
+                 * Super (5.0 Gbits/sec (625 MB/sec) defined in [USB3.0])
+                 *
+                 * @version 1.0
+                 */
+                %read-only string Rate = "High" {
+                    on action validate call check_enum ["Low", "Full", "High", "Super"];
+                }
+
+                /**
+                 * The value MUST be the Path Name of a row in the Device. table. 
+                 * If the referenced object is deleted, the parameter value MUST be set to an empty string. 
+                 * This is a reference to the parent USB device (e.g. hub device).
+                 *
+                 * @version 1.0
+                 */
+                %persistent string Parent;
+
+                /**
+                 * Number of ports. Only applies for hub device, equal to 0 for other devices.
+                 *
+                 * @version 1.0
+                 */
+                %persistent uint32 MaxChildren;
+
+                /**
+                 * When true the associated Device is in a suspended (i.e. low-power) state (see [Chapter 11.9/USB2.0]).
+                 *
+                 * @version 1.0
+                 */
+                %persistent bool IsSuspended;
+
+                /**
+                 * When true the associated device is at least partly powered by a local source (see [Chapter 9.4.5/USB2.0]).
+                 *
+                 * @version 1.0
+                 */
+                %persistent bool IsSelfPowered;
+
+                /**
+                 * Device fs name, Example: 4-1.
+                 *
+                 * @version 1.0
+                 */
+                %protected %unique %key string SysfsId {
+                    on action validate call check_maximum_length 12;
+                }
+
+                /**
+                 * System Device name, Example: /dev/sda.
+                 *
+                 * @version 1.0
+                 */
+                %protected string SysDevName;
+
+                /**
+                 * Table of device configurations.
+                 *
+                 * @version 1.0
+                 */
+                %persistent object Configuration[] {
+                    counted with ConfigurationNumberOfEntries;
+
+                    /**
+                     * The identifier for each Device Configuration.
+                     *
+                     * @version 1.0
+                     */
+                    %persistent %unique %key uint32 ConfigurationNumber;
+
+                    /**
+                     * Table of device interface descriptors.
+                     *
+                     * @version 1.0
+                     */
+                    %persistent object Interface[] {
+                        counted with InterfaceNumberOfEntries;
+                        
+                        /**
+                         * Number of this interface (from USB interface descriptor).
+                         *
+                         * @version 1.0
+                         */
+                        %persistent %unique %key uint32 InterfaceNumber;
+
+                        /**
+                         * Class Code as assigned by USB-IF, type hexBinary­(1).
+                         *
+                         * @version 1.0
+                         */
+                        %persistent string InterfaceClass {
+                            default "";
+                            on action validate call matches_regexp "^[0-9a-fA-F]*$";
+                            on action validate call check_maximum_length 2;
+                        }
+
+                        /**
+                         * Subclass code (assigned by USB-IF), type hexBinary­(1).
+                         *
+                         * @version 1.0
+                         */
+                        %persistent string InterfaceSubClass {
+                            default "";
+                            on action validate call matches_regexp "^[0-9a-fA-F]*$";
+                            on action validate call check_maximum_length 2;
+                        }
+
+                        /**
+                         * Protocol code (assigned by USB-IF), type hexBinary­(1).
+                         *
+                         * @version 1.0
+                         */
+                        %persistent string InterfaceProtocol {
+                            default "";
+                            on action validate call matches_regexp "^[0-9a-fA-F]*$";
+                            on action validate call check_maximum_length 2;
+                        }
+                    }
+                }
+            }
+            /**
+             * Reset the Host Controller and apply the reset signaling (see [Chapter 7.1.7.5/USB2.0) to all of the Host Controller Hub downstream ports.
+             * Reference : https://usp-data-models.broadband-forum.org/tr-181-2-17-0-usp.html
+             * @version 2.12
+             */            
+            void Reset();            
+        }
+    }
+}
+
+%populate {
+    on event "dm:object-changed" call host_reset_changed
+        filter 'path matches "USB\.USBHosts\.Host\.[0-9]+\.$"';
+}

@@ -1,0 +1,58 @@
+#include "mod_sahtrace.odl";
+#include "global_amxb_timeouts.odl";
+
+%config {
+    name = "tr181-usb";
+    import-dbg = false;
+    dm-eventing-enabled = true;
+    system-signals = [ 17 ]; // enable SIGCHILD
+
+    definition_file = "${name}_definition.odl";
+
+    sahtrace = {
+        type = "syslog",
+        level = "${default_log_level}"
+    };
+
+    trace-zones = {
+        "usb" =           "${default_trace_zone_level}",
+        "usbcontroller" = "${default_trace_zone_level}",
+        "port" =          "${default_trace_zone_level}",
+        "host" =          "${default_trace_zone_level}",
+        "device" =        "${default_trace_zone_level}",
+        "configuration" = "${default_trace_zone_level}"
+    };
+
+    privileges = {
+        keep-all = true
+    };
+
+    // Use ODL persistent storage
+    storage-path = "${rw_data_path}/${name}/";
+    odl = {
+        dm-save = true,
+        dm-save-on-changed = true,
+        dm-save-delay = 1000,
+        dm-defaults = "defaults.d/",
+        directory = "${storage-path}/odl"
+    };
+    dm-eventing-enabled = true;
+    dm-events-before-start = true;
+
+    mod-dir = "/usr/lib/amx/${name}/modules";
+    external-mod-dir = "/usr/lib/amx/modules";
+
+}
+
+import "mod-dmext.so";
+import "${name}.so" as "${name}";
+
+include "${definition_file}";
+
+%define {
+    entry-point "${name}".main;
+}
+
+%populate {
+    //on event "*" call print_event;
+}
