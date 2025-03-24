@@ -1,0 +1,6 @@
+{
+    "Device.USB.": {
+        "Order": 1,
+        "Param": "r--n"
+    }
+}

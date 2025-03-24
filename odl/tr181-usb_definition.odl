@@ -1,0 +1,47 @@
+%define {
+    /**
+     * This object contains all USB related objects and parameters.
+     * @version 1.0
+     */
+    %persistent object USB {
+
+        /**
+         * This object models the CPE USB Host controllers.
+         */
+        %persistent object USBHosts {
+
+        }
+
+        /**
+         * Add disk event handler.
+         * @version 1.0
+         */            
+        %protected void addDev(%in string type, %in string sysfs, %in string name);
+
+        /**
+         * Delete disk event handler.
+         * @version 1.0
+         */            
+        %protected void delDev(%in string type, %in string sysfs, %in string name);
+
+        /**
+         * Eject Device event handler.
+         * @version 1.0
+         */            
+         %protected void eject(%in string device, %in bool force);
+
+        /**
+         * Add bus event handler.
+         * @version 1.0
+         */            
+        %protected void addBus(%in string busnum, %in string usbversion, %in string usbtype);
+    }
+}
+
+%populate {
+    on event "app:start" call app_start;
+}
+
+include "tr181-usb_interface.odl";
+include "tr181-usb_usbhosts.odl";
+include "tr181-usb_port.odl";

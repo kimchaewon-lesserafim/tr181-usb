@@ -1,93 +1,320 @@
-# tr181-usb
+# tr181-usb Plugin Documentation
+![USB logo](doc/img/usb_overview.png)
 
+## Table of Contents
+- [Introduction](#introduction)
+- [Overview](#overview)
+- [Architecture](#architecture)
+- [APIs](#apis)
+- [Building, Installing, and Testing](#building-installing-and-testing)
+- [Documentation](#documentation)
 
+## Introduction
 
-## Getting started
+The `tr181-usb` plugin is designed to manage USB devices within the Ambiorix framework. It handles the addition and removal of USB devices and updates the data model accordingly.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Overview
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+The `tr181-usb` plugin is built on top of the Ambiorix framework. It uses the `event2usb` to receive device events and updates the data model to reflect the current state of USB devices. The plugin provides APIs to add and remove USB devices and hosts. `event2usb` is a binary parser that retrieves USB information from environment variables when a USB event is triggered.
 
-## Add your files
+## Architecture
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+The `tr181-usb` plugin consists of several components, each responsible for different aspects of USB device management:
 
-```
-cd existing_repo
-git remote add origin https://gitlab.com/prpl-foundation/components/core/plugins/tr181-usb.git
-git branch -M master
-git push -uf origin master
-```
+### Components
 
-## Integrate with your tools
+1. **tr181-usb Plugin**:
+   - Receives Add/Del device events via `event2usb`.
+   - Manages the `tr181-usb` data model by creating/removing objects.
+   - Implements APIs to add/remove USB devices and hosts.
+   - The plugin consists of the following parts:
+     - **usb.c**: Initializes the plugin and handles the main entry points.
+     - **usb_port.c**: Manages USB ports, including finding and creating ports.
+     - **usb_host.c**: Manages USB hosts, including adding and removing devices.
+     - **usb_dm.c**: Handles data model updates and device actions.
+     - **usb_device.c**: Manages USB devices, including creating and deleting device objects.
+     - **usb_controller.c**: Provides utility functions and error handling.
+     - **usb_configuration.c**: Manages USB configurations and interfaces.
 
-- [ ] [Set up project integrations](https://gitlab.com/prpl-foundation/components/core/plugins/tr181-usb/-/settings/integrations)
+2. **hotplug2usb Module**:
+   - By default, `event2usb` is provided by the `hotplug2usb` module that relies on `hotplug`.
+   - The `event2usb` is called by Linux hotplug each time a new device is added or deleted in the file system.
+   - The `event2usb` will then send notifications via `ubus` with information related to the devices to `tr181-usb` to inform about the USB devices' insertion and removal.
 
-## Collaborate with your team
+3. **mdev2usb Module**:
+   - This module is used when the `CONFIG_AMX_TR181_USB_BUSYBOX_MDEV_OPTIONS` token is enabled.
+   - Implements the `event2usb` binary.
+   - The `event2usb` is called by Busybox mdev each time a new device is added or deleted in the file system.
+   - The `event2usb` will then send notifications via `ubus` with information related to the devices to `tr181-usb` to inform about the USB devices' insertion and removal.
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+### Data Flow:
+1. **Event Handling**: `event2usb` triggers events for device addition/removal.
+2. **Data Model Update**: The plugin updates the data model based on the events.
 
-## Test and Deploy
+## APIs
 
-Use the built-in continuous integration in GitLab.
+The `tr181-usb` plugin provides the following APIs:
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+### addBus
+Creates a USB host controller.
+- **Parameters**:
+  - `busnum`: The bus number.
+  - `usbversion`: The USB version.
+  - `usbtype`: The USB type.
+- **Example**: `addBus(busnum="4", usbversion="3.10", usbtype="xHCI")`
 
-***
+### addDev
+Creates a USB device.
+- **Parameters**:
+  - `type`: The device type.
+  - `sysfs`: The sysfs ID.
+  - `name`: The device name.
+- **Example**: `addDev(type="disk", sysfs="4-1", name="sda")`
 
-# Editing this README
+### delDev
+Removes a USB device.
+- **Parameters**:
+  - `type`: The device type.
+  - `sysfs`: The sysfs ID.
+  - `name`: The device name.
+- **Example**: `delDev(type="disk", sysfs="4-1", name="sda")`
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+### Notes:
+- The USB device system name is exposed in the data model via the protected parameter `SysDevName`.
+  Example: `USB.USBHosts.Host.4.Device.1.SysDevName="/dev/sda"`.
 
-## Suggestions for a good README
+- The USB driver modules must be loaded at target startup by the system.
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+## Building, Installing, and Testing
 
-## Name
-Choose a self-explaining name for your project.
+### Docker Container
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+You could install all tools needed for testing and developing on your local machine, or use a pre-configured environment. Such an environment is already prepared for you as a Docker container.
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+1. **Install Docker**
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+    Docker must be installed on your system. Here are some links that could help you:
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+    - [Get Docker Engine - Community for Ubuntu](https://docs.docker.com/install/linux/docker-ce/ubuntu/)
+    - [Get Docker Engine - Community for Debian](https://docs.docker.com/install/linux/docker-ce/debian/)
+    - [Get Docker Engine - Community for Fedora](https://docs.docker.com/install/linux/docker-ce/fedora/)
+    - [Get Docker Engine - Community for CentOS](https://docs.docker.com/install/linux/docker-ce/centos/)
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+    Make sure your user ID is added to the Docker group:
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+        sudo usermod -aG docker $USER
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+2. **Fetch the Container Image**
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+    To get access to the pre-configured environment, pull the image and launch a container.
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+    Pull the image:
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+        docker pull registry.gitlab.com/soft.at.home/docker/oss-dbg:latest
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+    Before launching the container, you should create a directory which will be shared between your local machine and the container.
 
-## License
-For open source projects, say how it is licensed.
+        mkdir -p ~/amx/libraries/
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+    Launch the container:
+
+        docker run -ti -d \
+            --name oss-dbg \
+            --restart=always \
+            --cap-add=SYS_PTRACE \
+            --sysctl net.ipv6.conf.all.disable_ipv6=1 \
+            -e "USER=$USER" \
+            -e "UID=$(id -u)" \
+            -e "GID=$(id -g)" \
+            -v ~/amx:/home/$USER/amx \
+            registry.gitlab.com/soft.at.home/docker/oss-dbg:latest
+
+    The `-v` option bind mounts the local directory for the AMX project in the container, at the exact same place. The `-e` options create environment variables in the container. These variables are used to create a user name with exactly the same user ID and group ID in the container as on your local host (user mapping).
+
+    You can open as many terminals/consoles as you like:
+
+        docker exec -ti --user $USER oss-dbg /bin/bash
+
+### Building
+
+#### Prerequisites
+
+`tr181-usb` depends on the following libraries:
+
+- libamxb
+- libamxc
+- libamxd
+- libamxm
+- libamxo
+- libamxp
+- libsahtrace
+- libsysfs
+
+These libraries can be installed in the container:
+
+    sudo apt-get install libamxb libamxc libamxd libamxm libamxo libamxp mod-sahtrace sah-lib-sahtrace-dev
+
+#### Required Kernel Modules
+USB devices require a set of kernel modules to be available depending on the target in order to be correctly detected. The most important are:
+
+- CONFIG_USB
+- CONFIG_USB_ACM
+- CONFIG_USB_ARCH_HAS_HCD
+- CONFIG_USB_COMMON
+- CONFIG_USB_EHCI_HCD
+- CONFIG_USB_EHCI_HCD_PLATFORM
+- CONFIG_USB_EHCI_PCI
+- CONFIG_USB_OHCI_HCD
+- CONFIG_USB_OHCI_HCD_PCI
+- CONFIG_USB_OHCI_HCD_PLATFORM
+- CONFIG_USB_OHCI_LITTLE_ENDIAN
+- CONFIG_USB_PCI
+- CONFIG_USB_STORAGE
+- CONFIG_USB_SUPPORT
+- CONFIG_USB_UAS
+- CONFIG_USB_XHCI_HCD
+- CONFIG_USB_XHCI_PCI
+- CONFIG_USB_XHCI_PLATFORM
+
+#### Build tr181-usb
+
+1. **Clone the Git Repository**
+
+    To be able to build it, you need the source code. So open the directory just created for the Ambiorix project and clone this library in it (on your local machine).
+
+        cd ~/amx/plugins/
+        git clone git@gitlab.com:prpl-foundation/components/core/plugins/tr181-usb.git
+
+2. **Build it**
+
+        cd ~/amx/plugins/tr181-usb
+        make
+
+### Installing
+
+#### Using make target install
+
+You can install your own compiled version easily in the container by running the install target.
+
+    cd ~/amx/plugins/tr181-usb
+    sudo make install
+
+#### Using package
+
+From within the container you can create packages.
+
+    cd ~/amx/plugins/tr181-usb
+    make package
+
+The packages generated are:
+
+    ~/amx/plugins/tr181-usb/tr181-usb_<VERSION>.tar.gz
+    ~/amx/plugins/tr181-usb/tr181-usb_<VERSION>.deb
+
+You can copy these packages and extract/install them.
+
+For Ubuntu or Debian distributions use dpkg:
+
+    sudo dpkg -i ~/amx/plugins/tr181-usb/tr181-usb_<VERSION>.deb
+
+### Testing
+
+#### Prerequisites
+
+No extra components are needed for testing `tr181-usb`.
+
+#### Run tests
+
+You can run the tests by executing the following command:
+
+    cd ~/amx/plugins/tr181-usb/test
+    make
+
+Or this command if you also want the coverage tests to run:
+
+    cd ~/amx/plugins/tr181-usb/tests
+    make run coverage
+
+You can combine both commands:
+
+    cd ~/amx/plugins/tr181-usb
+    make test
+
+#### Coverage reports
+
+The coverage target will generate coverage reports using [gcov](https://gcc.gnu.org/onlinedocs/gcc/Gcov.html) and [gcovr](https://gcovr.com/en/stable/guide.html).
+
+A summary for each C-file is printed in your console after the tests are run. A HTML version of the coverage reports is also generated. These reports are available in the output directory of the compiler used. For example, when using native gcc, the output of `gcc -dumpmachine` is `x86_64-linux-gnu`, the HTML coverage reports can be found at `~/amx/plugins/tr181-usb/output/x86_64-linux-gnu/coverage/report`.
+
+You can easily access the reports in your browser. In the container, start a python3 HTTP server in the background.
+
+    cd ~/amx/
+    python3 -m http.server 8080 &
+
+Use the following URL to access the reports:
+
+    http://<IP ADDRESS OF YOUR CONTAINER>:8080/plugins/tr181-usb/output/<MACHINE>/coverage/report
+
+You can find the IP address of your container by using the `ip -br a` command in the container.
+
+Example:
+
+    USER@<CID>:~/amx/plugins/tr181-usb$ ip -br a
+    lo              UNKNOWN        127.0.0.1/8
+    eth0            UP             172.17.0.3/16
+
+In this case, the IP address of the container is `172.17.0.3`. So the URL you should use is:
+`http://172.17.0.3:8080/plugins/tr181-usb/output/x86_64-linux-gnu/coverage/report/`
+
+### Documentation
+
+#### Prerequisites
+
+To generate the documentation, [Doxygen](https://www.doxygen.nl) is required and already available in the container. In case you want to install this on your local machine:
+
+    sudo apt-get install doxygen
+
+#### Paths
+
+The documentation is split into two parts, starting from the repository path:
+
+    cd ~/amx/plugins/tr181-usb
+
+Here, you can find:
+
+- README.md: This file is used on GitLab and is the main page for the Doxygen documentation.
+- docs directory: Contains the Doxygen settings, code examples, and additional pages used in Doxygen.
+
+The code itself is documented in the appropriate header and source files.
+
+#### Generate documentation
+
+To generate the documentation, Doxygen needs to be installed. Alternatively, `amxo-cg` and `amxo-xml-to` packages can be installed to generate the documentation. You can generate the documentation by executing the following command:
+
+    cd ~/amx/plugins/tr181-usb
+    make doc
+
+The full documentation is available in the `output` directory. You can easily access the documentation in your browser. As described in the coverage reports section, you can start an HTTP server in the container.
+
+    cd ~/amx/
+    python3 -m http.server 8080 &
+
+Use the following URL to access the reports:
+
+    http://<IP ADDRESS OF YOUR CONTAINER>:8080/plugins/tr181-usb/output/html/index.html
+
+You can find the IP address of your container by using the `ip -br a` command in the container.
+
+Example:
+
+    USER@<CID>:~/amx/plugins/tr181-usb$ ip -br a
+    lo              UNKNOWN        127.0.0.1/8
+    eth0            UP             172.17.0.3/16
+
+In this case, the IP address of the container is `172.17.0.3`. So the URL you should use is:
+`http://172.17.0.3:8080/plugins/tr181-usb/output/html/index.html`
+
+Alternatively, you can open the documentation via command:
+
+    xdg-open tr181-usb/output/html/index.html
+
