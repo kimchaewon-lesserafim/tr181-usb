@@ -1,5 +1,6 @@
 variables:
   PC_SKIP_CHECK_LICENSES: "on"
+  PC_BAF_LICENSE: "off"
 
 include:
   - remote: 'https://gitlab.com/prpl-foundation/tooling/yml-templates/raw/main/.component-pipeline.yml'
