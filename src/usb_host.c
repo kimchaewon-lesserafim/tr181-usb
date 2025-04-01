@@ -340,14 +340,15 @@ static int create_host_object(const char* bus_num, const char* usb_version, cons
     amxc_string_t name;
     amxd_trans_t trans;
     int rv = 0;
+    uint32_t busnum = atoi(bus_num);
 
     amxc_string_init(&name, 0);
     amxd_trans_init(&trans);
     amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
-    SAH_TRACEZ_NOTICE(ME, "Create Host %s...", bus_num);
+    SAH_TRACEZ_NOTICE(ME, "Create Host %d...", busnum);
     amxd_trans_select_pathf(&trans, "USB.USBHosts.Host.");
-    amxc_string_setf(&name, "usb-Host-%s", bus_num);
-    amxd_trans_add_inst(&trans, atoi(bus_num), amxc_string_get(&name, 0));
+    amxc_string_setf(&name, "usb-Host-%d", busnum);
+    amxd_trans_add_inst(&trans, busnum, amxc_string_get(&name, 0));
     amxd_trans_set_value(cstring_t, &trans, "Name", amxc_string_get(&name, 0));
     amxd_trans_set_value(cstring_t, &trans, "Alias", amxc_string_get(&name, 0));
     amxd_trans_set_value(cstring_t, &trans, "USBVersion", usb_version);
