@@ -1,0 +1,100 @@
+%define {
+    select USB {
+        /**
+         * This object contains parameters relating to the usb port characteristics.
+         *
+         * @version 1.0
+         */
+        %read-only object Port[] {
+            counted with PortNumberOfEntries;
+
+            /**
+             * A non-volatile handle used to reference this instance. 
+             * Alias provides a mechanism for an ACS to label this instance for future reference.
+             *
+             * @version 1.0
+             */
+            %unique %key string Alias;
+
+            /**
+             * The textual name of the port.
+             *
+             * @version 1.0
+             */
+            %persistent string Name;
+
+            /**
+             * USB specification version supported by the Port. 
+             * Example: “1.1”
+             *
+             * @version 1.0
+             */
+            %persistent string Standard {
+                on action validate call check_maximum_length 4;
+            }
+
+            /**
+             * Type of the USB connection. Enumeration of:
+             * Host
+             * Hub
+             * Device
+             *
+             * @version 1.0
+             */
+            %read-only string Type = "Host" {
+                on action validate call check_enum ["Host", "Hub", "Device"];
+            }
+
+            /**
+             * Receptacle of the port. Enumeration of:
+             * Standard-A
+             * Standard-B
+             * Powered-B
+             * Micro-AB
+             * Micro-B
+             *
+             * @version 1.0
+             */
+            %read-only string Receptacle = "Standard-A" {
+                on action validate call check_enum ["Standard-A", "Standard-B", "Powered-B", "Micro-AB", "Micro-B"];
+            }
+
+            /**
+             * Current speed of the USB connection. Enumeration of:
+             * Low (1.5 Mbits/sec (187.5 KB/sec) defined in [USB1.0])
+             * Full (12 Mbits/sec (1.5 MB/sec) defined in [USB1.0])
+             * High (480 Mbits/sec (60 MB/sec) defined in [USB2.0])
+             * Super (5.0 Gbits/sec (625 MB/sec) defined in [USB3.0])
+             *
+             * @version 1.0
+             */
+            %read-only string Rate = "High" {
+                on action validate call check_enum ["Low", "Full", "High", "Super"];
+            }
+
+            /**
+             * Power configuration of the USB connection. Enumeration of:
+             * Self
+             * Bus
+             * Unknown
+             * Note: Only applies when Type is Device. In other cases value is Unknown.
+             *
+             * @version 1.0
+             */
+            %read-only string Power = "Unknown" {
+                on action validate call check_enum ["Self", "Bus", "Unknown"];
+            }
+
+            /**
+             * SysfsId specification given by the system to the Port. 
+             * Example: “1.1”
+             *
+             * @version 1.0
+             */
+            %protected %read-only string SysfsId {
+                on action validate call check_maximum_length 4;
+            }
+
+        }
+    }
+}
