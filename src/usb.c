@@ -23,6 +23,7 @@ typedef struct {
 } app_context_t;
 
 static app_context_t app_ctx;
+static amxp_subproc_t* usbscan_proc = NULL;
 
 // Function to get the data model
 amxd_dm_t* get_dm(void) {
@@ -37,14 +38,23 @@ amxd_dm_t* get_dm(void) {
  * @return int The status of the operation.
  */
 static int initialize_app(amxd_dm_t* data_model, amxo_parser_t* parser) {
+    int ret = -1;
     if((data_model == NULL) || (parser == NULL)) {
-        return -1;                                       // Add null check
+        return ret;
     }
     memset(&app_ctx, 0, sizeof(app_ctx));
     app_ctx.data_model = data_model;
     app_ctx.parser = parser;
     amxo_parser_parse_string(parser, ODL_DEFAULTS, amxd_dm_get_root(data_model));
-    return 0;
+    // Scan available USB devices in filesystem to contruct data model
+    amxp_subproc_new(&usbscan_proc);
+    ret = amxp_subproc_start(usbscan_proc, (char*) "trigger-usb-events", NULL);
+    if(ret == 0) {
+        SAH_TRACEZ_INFO(ME, "trigger-usb-events has successfuly started (pid[%d])", amxp_subproc_get_pid(usbscan_proc));
+    } else {
+        SAH_TRACEZ_ERROR(ME, "Couldn't start trigger-usb-events (%d)", ret);
+    }
+    return ret;
 }
 
 /**
@@ -55,6 +65,12 @@ static int initialize_app(amxd_dm_t* data_model, amxo_parser_t* parser) {
 static int cleanup_app(void) {
     app_ctx.data_model = NULL;
     app_ctx.parser = NULL;
+    if(usbscan_proc != NULL) {
+        if(usbscan_proc->is_running) {
+            amxp_subproc_kill(usbscan_proc, SIGKILL);
+        }
+        amxp_subproc_delete(&usbscan_proc);
+    }
     return 0;
 }
 

@@ -11,6 +11,7 @@ urls:
 
 licenses:
   - name: "BSD-2-Clause-Patent"
+    holder: "Sagemcom"
 
 configs:
   CONFIG_AMX_TR181_USB:
@@ -84,19 +85,22 @@ artifacts:
   - source: "odl/$(COMPONENT)_mapping.odl"
     destination: "/etc/amx/tr181-device/extensions/01_device-usb_mapping.odl"
     permissions: "0644"
-  - source: "files/mdev/mdev_conf.sh"
+  - source: "scripts/trigger-usb-events.sh"
+    destination: "/usr/sbin/trigger-usb-events"
+    permissions: "0755"
+  - source: "scripts/files/mdev/mdev_conf.sh"
     destination: "/etc/mdev.conf"
     permissions: "0755"
-  - source: "files/mdev/mdev.sh"
+  - source: "scripts/files/mdev/mdev.sh"
     destination: "/etc/init.d/mdev"
     permissions: "0755"
-  - source: "files/hotplug/block/50-usb-disk.sh"
+  - source: "scripts/files/hotplug/block/50-usb-disk.sh"
     destination: "/etc/hotplug.d/block/50-usb-disk"
     permissions: "0755"
-  - source: "files/hotplug/tty/50-usb-tty.sh"
+  - source: "scripts/files/hotplug/tty/50-usb-tty.sh"
     destination: "/etc/hotplug.d/tty/50-usb-tty"
     permissions: "0755"
-  - source: "files/hotplug/usb/50-usb-host.sh"
+  - source: "scripts/files/hotplug/usb/50-usb-host.sh"
     destination: "/etc/hotplug.d/usb/50-usb-host"
     permissions: "0755"
 
