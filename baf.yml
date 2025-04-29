@@ -11,6 +11,7 @@ urls:
 
 licenses:
   - name: "BSD-2-Clause-Patent"
+    holder: "Sagemcom"
 
 configs:
   CONFIG_AMX_TR181_USB:
