@@ -159,6 +159,9 @@ dependencies:
   - name: "sysfsutils"
   - name: "rpcd"
   - name: "libbsd"
+  - name: "kmod-usb-storage"
+  - name: "kmod-usb-storage-extras"
+  - name: "kmod-usb-storage-uas"
 
 doc:
   parser: "amx"
