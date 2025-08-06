@@ -21,6 +21,7 @@ endef
 # targets
 all:
 	$(MAKE) -C src all
+	$(MAKE) -C mod-usb-filter/src all
 	$(MAKE) -C hotplug2usb/src all
 ifeq ($(CONFIG_AMX_TR181_USB_BUSYBOX_MDEV_OPTIONS),y)
 	$(MAKE) -C mdev2usb/src all
@@ -28,6 +29,7 @@ endif
 
 clean:
 	$(MAKE) -C src clean
+	$(MAKE) -C mod-usb-filter/src clean
 	$(MAKE) -C test clean
 	$(MAKE) -C doc clean
 	$(MAKE) -C hotplug2usb/src clean
@@ -36,8 +38,11 @@ clean:
 install: all
 	$(INSTALL) -D -p -m 0755 output/$(MACHINE)/$(COMPONENT).so $(DEST)/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so
 	$(INSTALL) -D -p -m 0766 output/$(MACHINE)/event2usb $(DEST)/usr/bin/event2usb
+	$(INSTALL) -D -p -m 0755 output/$(MACHINE)/mod-usb-filter.so $(DEST)/usr/lib/amx/$(COMPONENT)/modules/mod-usb-filter.so
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_definition.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl
+	$(INSTALL) -D -p -m 0644 mod-usb-filter/odl/mod-usb-filter.odl $(DEST)/etc/amx/$(COMPONENT)/modules/mod-usb-filter.odl
+	$(INSTALL) -D -p -m 0644 mod-usb-filter/odl/mod-usb-filter-definition.odl $(DEST)/etc/amx/$(COMPONENT)/modules/mod-usb-filter-definition.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_interface.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_interface.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_port.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_port.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_usbhosts.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_usbhosts.odl
@@ -61,8 +66,11 @@ install: all
 package: all
 	$(INSTALL) -D -p -m 0755 output/$(MACHINE)/$(COMPONENT).so $(PKGDIR)/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so
 	$(INSTALL) -D -p -m 0766 output/$(MACHINE)/event2usb $(PKGDIR)/usr/bin/event2usb
+	$(INSTALL) -D -p -m 0755 output/$(MACHINE)/mod-usb-filter.so $(PKGDIR)/usr/lib/amx/$(COMPONENT)/modules/mod-usb-filter.so
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_definition.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_filter.odl $(PKGDIR)/etc/amx/$(COMPONENT)/modules/mod-usb-filter.odl
+	$(INSTALL) -D -p -m 0644 mod-usb-filter/odl/mod-usb-filter-definition.odl $(PKGDIR)/etc/amx/$(COMPONENT)/modules/mod-usb-filter-definition.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_interface.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_interface.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_port.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_port.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_usbhosts.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_usbhosts.odl
@@ -103,6 +111,8 @@ doc:
 	amxo-xml-to -x confluence -o output-dir=output/confluence -o title="$(COMPONENT)" -o version=$(VERSION) -o sub-title="Datamodel reference" output/xml/*.xml
 
 test:
+	$(MAKE) -C mod-usb-filter/test run
+	$(MAKE) -C mod-usb-filter/test coverage
 	$(MAKE) -C test run
 	$(MAKE) -C test coverage
 

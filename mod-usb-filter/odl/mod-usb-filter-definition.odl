@@ -1,0 +1,158 @@
+%define {
+    select USB.USBHosts {
+        /**
+         * Table of USB devices permitted to connect to the Device USB Host controller(s).
+         * Each entry in this table defines an allowed device based on its e.g. USB Vendor ID and Product ID.
+         * Only USB devices listed here will be accepted by the Device; any USB device not explicitly listed will be rejected.
+
+         * At most one entry in this table can exist with a given value for Alias.
+         * On creation of a new table entry, the Agent MUST (if not supplied by the Controller on creation)
+         * choose an initial value for Alias such that the new entry does not conflict with any existing entries.
+         *
+         * @version 1.0
+         */
+        %persistent object AllowedDevice[] {
+            counted with AllowedDeviceNumberOfEntries;
+
+            /**
+            * A non-volatile unique key used to reference this instance.
+            * Alias provides a mechanism for a Controller to label this instance for future reference.
+            *
+            * The following mandatory constraints MUST be enforced:
+            *  - The value MUST NOT be empty.
+            *  - The value MUST start with a letter.
+            *  -  If the value is not assigned by the Controller at creation time,
+            *     the Agent MUST assign a value with an "cpe-" prefix.
+            *
+            * Once it's been set, this parameter is immutable.
+            *
+            * If the value isn't assigned by the Controller on creation,
+            * the Agent MUST choose an initial value that doesn't conflict with any existing entries.
+            *
+            * This is a non-functional key and its value MUST NOT change
+            * once it's been assigned by the Controller or set internally by the Agent.
+            *
+            * @version 1.0
+            */
+            %persistent %unique %key string Alias {
+                on action validate call check_maximum_length 64;
+            }
+
+            /**
+             * Enables or disables whether the corresponding allowed USB device entry is active.
+             * If set to true, the device defined by this entry is permitted to connect to the system.
+             * If false, the device is ignored even if its identifiers match.
+             */
+            %persistent bool Enable = false;
+
+            /**
+             * A user-friendly description of the allowed USB device entry.
+             *
+             * @version 1.0
+             */
+            %persistent string Description {
+                on action validate call check_maximum_length 64;
+            }
+
+            /**
+             * Classification criterion.
+             *
+             * Class Code assigned by USB-IF, which can be expressed as a two-digit hexadecimal string (e.g., "0x00"),
+             * but can also include a wildcard character.             *
+             * When "0x00", the device specifies its own class code.
+             * When "0xFF", the class code is vendor-specific.
+             * The * wildcard may be used to match any value, either fully (e.g., "") or partially (e.g., "0xF" or "0x*3").
+             * When empty, the device is not classified by Device Class.
+             *
+             * @version 1.0
+             */
+            %persistent string DeviceClass {
+                default "";
+                on action validate call check_maximum_length 4;
+            }
+
+            /**
+             * Classification criterion.
+             *
+             * Subclass code assigned by USB-IF, expressed as a two-digit hexadecimal string (e.g., "0x01"),
+             * but can also include a wildcard character.             *
+             * The * wildcard may be used to match any value, either fully (e.g., "") or partially (e.g., "0x0" or "0x*3").
+             * When empty, the device is not classified by Device Subclass.
+             *
+             * @version 1.0
+             */
+            %persistent string DeviceSubClass {
+                default "";
+                on action validate call check_maximum_length 4;
+            }
+
+            /**
+             * Classification criterion.
+             *
+             * Protocol code assigned by USB-IF, expressed as a two-digit hexadecimal string (e.g.,"0x02"),
+             * but can also include a wildcard character.
+             * The * wildcard may be used to match any value, either fully (e.g., "") or partially (e.g., "0x0" or "0x*2").
+             * When empty, the device is not classified by Device Protocol.
+             *
+             * @version 1.0
+             */
+            %persistent string DeviceProtocol {
+                default "";
+                on action validate call check_maximum_length 4;
+            }
+
+            /**
+             * Classification criterion.
+             *
+             * Product ID assigned by the manufacturer, expressed as a two- to four-digit hexadecimal string (e.g., "0x5678"),
+             * but can also include a wildcard character.
+             * The * wildcard may be used to match any value, either fully (e.g., "") or partially (e.g., "0x5").
+             * When empty, the device is not classified by Product ID.
+             *
+             * @version 1.0
+             */
+            %persistent string ProductID {
+                default "";
+                on action validate call check_maximum_length 6;
+            }
+
+            /**
+             * Classification criterion.
+             *
+             * Vendor ID assigned by USB-IF, expressed as a two- to four-digit hexadecimal string (e.g., "0x1234"),
+             * but can also include a wildcard character.
+             * The * wildcard may be used to match any value, either fully (e.g., "") or partially (e.g., "0x1").
+             * When empty, the device is not classified by Vendor ID.
+             *
+             * @version 1.0
+             */
+            %persistent string VendorID {
+                default "";
+                on action validate call check_maximum_length 6;
+            }
+
+            /**
+             * Comma-separated list of strings. Each item defines an allowed USB interface in the format
+             * 'InterfaceClass:InterfaceSubClass:InterfaceProtocol', using two-digit hexadecimal values (e.g., 0xFF),
+             * but can also include a wildcard character.
+             *
+             * The * wildcard may be used to match any value, either fully (e.g., *) or partially (e.g., 0xF*).
+             *
+             * A connected device is allowed only if all of its interfaces match entries in this list.
+             *  - InterfaceClass: USB Class Code (0x00 = per-interface class, 0xFF = vendor-specific)
+             *  - InterfaceSubClass: USB Subclass Code
+             *  - InterfaceProtocol: USB Protocol Code
+             *
+             * Example: An USB Device might expose two interfaces:
+             *  - 0xFF:0x02:0x01 for diagnostics
+             *  - 0xFF:0x02:0x02 for data
+             *
+             * These can be allowed by listing both explicitly, or using patterns like 0xFF:0x02:* or 0xF*:0x0*:0x*.
+             * When empty, the device is not classified by Interfaces.
+             *
+             * @version 1.0
+             */
+            %persistent string Interfaces = "";
+        }
+    }
+}

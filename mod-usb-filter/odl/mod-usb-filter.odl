@@ -1,0 +1,11 @@
+%config {
+    %global mod-filter-name = "mod-usb-filter";
+    %global mod-filter-definition_file = "${mod-filter-name}-definition.odl";
+}
+
+import "modules/${mod-filter-name}.so" as "${mod-filter-name}";
+include "modules/${mod-filter-definition_file}";
+
+%define {
+    entry-point "${mod-filter-name}".filter_main;
+}
