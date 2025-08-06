@@ -14,8 +14,6 @@
 
 #define ME "usb"
 
-#define ODL_DEFAULTS "include '${odl.dm-defaults}';"
-
 // Structure to hold application context
 typedef struct {
     amxd_dm_t* data_model;
@@ -45,7 +43,6 @@ static int initialize_app(amxd_dm_t* data_model, amxo_parser_t* parser) {
     memset(&app_ctx, 0, sizeof(app_ctx));
     app_ctx.data_model = data_model;
     app_ctx.parser = parser;
-    amxo_parser_parse_string(parser, ODL_DEFAULTS, amxd_dm_get_root(data_model));
     // Scan available USB devices in filesystem to contruct data model
     amxp_subproc_new(&usbscan_proc);
     ret = amxp_subproc_start(usbscan_proc, (char*) "trigger-usb-events", NULL);

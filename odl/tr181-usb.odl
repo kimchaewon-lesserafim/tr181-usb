@@ -31,6 +31,7 @@
     storage-path = "${rw_data_path}/${name}/";
     odl = {
         dm-save = true,
+        dm-load = true,
         dm-save-on-changed = true,
         dm-save-delay = 1000,
         dm-defaults = "defaults.d/",
