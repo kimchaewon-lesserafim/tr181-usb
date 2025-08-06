@@ -5,11 +5,11 @@
          *
          * @version 1.0
          */
-        %read-only object Port[] {
+        %persistent object Port[] {
             counted with PortNumberOfEntries;
 
             /**
-             * A non-volatile handle used to reference this instance. 
+             * A non-volatile handle used to reference this instance.
              * Alias provides a mechanism for an ACS to label this instance for future reference.
              *
              * @version 1.0
@@ -24,7 +24,7 @@
             %persistent string Name;
 
             /**
-             * USB specification version supported by the Port. 
+             * USB specification version supported by the Port.
              * Example: “1.1”
              *
              * @version 1.0
@@ -86,7 +86,7 @@
             }
 
             /**
-             * SysfsId specification given by the system to the Port. 
+             * SysfsId specification given by the system to the Port.
              * Example: “1.1”
              *
              * @version 1.0

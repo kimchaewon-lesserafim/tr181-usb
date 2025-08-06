@@ -24,7 +24,7 @@
             %unique %key string Alias;
 
             /**
-             * User-readable host controller name. 
+             * User-readable host controller name.
              *
              * @version 1.0
              */
@@ -44,7 +44,7 @@
             }
 
             /**
-             * When set to true, reset the Host Controller and apply the reset signaling 
+             * When set to true, reset the Host Controller and apply the reset signaling
              * (see [Chapter 7.1.7.5/USB2.0]) to all of the Host Controller Hub downstream ports.
              *
              * @version 1.0
@@ -52,7 +52,7 @@
             bool Reset;
 
             /**
-             * When set to true, PowerManagementEnable enables the Host Controller to invoke 
+             * When set to true, PowerManagementEnable enables the Host Controller to invoke
              * Power Management policy, i.e. controlled Suspend (see [USB2.0], Chapters 4.3.2, 7.1.7.6, and 11.9).
              *
              * @version 1.0
@@ -60,7 +60,7 @@
             bool PowerManagementEnable;
 
             /**
-             * USB specification version with which the controller complies. Example: "1.1". 
+             * USB specification version with which the controller complies. Example: "1.1".
              * Example: "1.1"
              *
              * @version 1.0
@@ -86,7 +86,7 @@
                 %persistent uint32 DeviceNumber;
 
                 /**
-                 * USB specification version with which the device complies. Example: "1.1". 
+                 * USB specification version with which the device complies. Example: "1.1".
                  *
                  * @version 1.0
                  */
@@ -177,7 +177,7 @@
                 %persistent uint32 Port;
 
                 /**
-                 * The value MUST be the Path Name of a row in the USB.Port. table. 
+                 * The value MUST be the Path Name of a row in the USB.Port. table.
                  * If the referenced object is deleted, the parameter value MUST be set to an empty string.
                  * This is a reference to the USB host device to which this (external) USB device is connected.
                  *
@@ -187,7 +187,7 @@
 
                 /**
                  * Speed of the USB device. Enumeration of:
-                 * 
+                 *
                  * Low (1.5 Mbits/sec (187.5 KB/sec) defined in [USB1.0])
                  * Full (12 Mbits/sec (1.5 MB/sec) defined in [USB1.0])
                  * High (480 Mbits/sec (60 MB/sec) defined in [USB2.0])
@@ -200,8 +200,8 @@
                 }
 
                 /**
-                 * The value MUST be the Path Name of a row in the Device. table. 
-                 * If the referenced object is deleted, the parameter value MUST be set to an empty string. 
+                 * The value MUST be the Path Name of a row in the Device. table.
+                 * If the referenced object is deleted, the parameter value MUST be set to an empty string.
                  * This is a reference to the parent USB device (e.g. hub device).
                  *
                  * @version 1.0
@@ -267,7 +267,7 @@
                      */
                     %persistent object Interface[] {
                         counted with InterfaceNumberOfEntries;
-                        
+
                         /**
                          * Number of this interface (from USB interface descriptor).
                          *
@@ -314,8 +314,8 @@
              * Reset the Host Controller and apply the reset signaling (see [Chapter 7.1.7.5/USB2.0) to all of the Host Controller Hub downstream ports.
              * Reference : https://usp-data-models.broadband-forum.org/tr-181-2-17-0-usp.html
              * @version 2.12
-             */            
-            void Reset();            
+             */
+            void Reset();
         }
     }
 }

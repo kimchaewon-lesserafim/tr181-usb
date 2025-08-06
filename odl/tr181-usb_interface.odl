@@ -5,7 +5,7 @@
          *
          * @version 1.0
          */
-        %read-only object Interface[] {
+        %persistent object Interface[] {
             counted with InterfaceNumberOfEntries;
 
             /**
@@ -24,7 +24,7 @@
              * Dormant
              * NotPresent
              * LowerLayerDown
-             * Error (OPTIONAL) 
+             * Error (OPTIONAL)
              *
              * @version 1.0
              */
@@ -33,15 +33,15 @@
             }
 
             /**
-             * A non-volatile unique key used to reference this instance. 
-             * Alias provides a mechanism for a Controller to label this instance for future reference. 
+             * A non-volatile unique key used to reference this instance.
+             * Alias provides a mechanism for a Controller to label this instance for future reference.
              *
              * @version 1.0
              */
             %unique %key string Alias;
 
             /**
-             * The textual name of the interface as assigned by the CPE. 
+             * The textual name of the interface as assigned by the CPE.
              *
              * @version 1.0
              */
@@ -55,8 +55,8 @@
             %read-only uint32 LastChange;
 
             /**
-             * Comma-separated list (maximum list length 1024) of strings. 
-             * Each list item MUST be the Path Name of an interface object that is 
+             * Comma-separated list (maximum list length 1024) of strings.
+             * Each list item MUST be the Path Name of an interface object that is
              * stacked immediately below this interface object. If the referenced object is deleted, the corresponding item
              * MUST be removed from the list. See [Section 4.2.1/TR-181i2].
              * Note: Since Interface is a layer 1 interface, it is expected that LowerLayers will not be used.
@@ -68,7 +68,7 @@
             }
 
             /**
-             * Indicates whether the interface points towards 
+             * Indicates whether the interface points towards
              * the Internet (true) or towards End Devices (false).
              *
              * @version 1.0
@@ -92,8 +92,8 @@
             %read-only uint32 MaxBitRate;
 
             /**
-             * The value MUST be the Path Name of a row in the Port. table. 
-             * If the referenced object is deleted, the parameter value MUST be set to an empty string. 
+             * The value MUST be the Path Name of a row in the Port. table.
+             * If the referenced object is deleted, the parameter value MUST be set to an empty string.
              * This is the USB port associated with this interface object.
              *
              * @version 1.0
@@ -114,7 +114,7 @@
              * @version 1.0
              */
             %read-only object Stats {
-                
+
                 /**
                  * The total number of bytes transmitted out of the interface, including framing characters.
                  *
@@ -158,7 +158,7 @@
                 %read-only uint32 ErrorsReceived;
 
                 /**
-                 * The total number of packets requested for transmission which were not addressed to a multicast or 
+                 * The total number of packets requested for transmission which were not addressed to a multicast or
                  * broadcast address at this layer, including those that were discarded or not sent.
                  *
                  * @version 1.0
@@ -166,7 +166,7 @@
                 %read-only uint64 UnicastPacketsSent;
 
                 /**
-                 * The total number of received packets, delivered by this layer to a higher layer, 
+                 * The total number of received packets, delivered by this layer to a higher layer,
                  * which were not addressed to a multicast or broadcast address at this layer.
                  *
                  * @version 1.0
@@ -174,7 +174,7 @@
                 %read-only uint64 UnicastPacketsReceived;
 
                 /**
-                 * The total number of outbound packets which were chosen to be discarded even though no errors 
+                 * The total number of outbound packets which were chosen to be discarded even though no errors
                  * had been detected to prevent their being transmitted. One possible reason for discarding such a packet could be to free up buffer space.
                  *
                  * @version 1.0
@@ -182,7 +182,7 @@
                 %read-only uint32 DiscardPacketsSent;
 
                 /**
-                 * The total number of inbound packets which were chosen to be discarded even though no errors 
+                 * The total number of inbound packets which were chosen to be discarded even though no errors
                  * had been detected to prevent their being delivered. One possible reason for discarding such a packet could be to free up buffer space.
                  *
                  * @version 1.0
@@ -190,7 +190,7 @@
                 %read-only uint32 DiscardPacketsReceived;
 
                 /**
-                 * The total number of packets that higher-level protocols requested for transmission and which 
+                 * The total number of packets that higher-level protocols requested for transmission and which
                  * were addressed to a multicast address at this layer, including those that were discarded or not sent.
                  *
                  * @version 1.0
@@ -205,7 +205,7 @@
                 %read-only uint64 MulticastPacketsReceived;
 
                 /**
-                 * The total number of packets that higher-level protocols requested for transmission and which 
+                 * The total number of packets that higher-level protocols requested for transmission and which
                  * were addressed to a broadcast address at this layer, including those that were discarded or not sent.
                  *
                  * @version 1.0
