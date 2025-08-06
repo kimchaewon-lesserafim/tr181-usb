@@ -53,6 +53,8 @@ include "${definition_file}";
     entry-point "${name}".main;
 }
 
+#include "modules/mod-usb-filter.odl";
+
 %populate {
     //on event "*" call print_event;
 }
