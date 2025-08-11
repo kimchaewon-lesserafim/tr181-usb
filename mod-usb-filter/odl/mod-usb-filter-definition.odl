@@ -156,3 +156,49 @@
         }
     }
 }
+
+%populate {
+    on event "dm:instance-added" call usb_device_added
+        filter 'path matches "USB\.USBHosts\.Host\.[0-9]+\.Device\.$"';
+
+    on event "dm:object-changed" call usb_device_changed
+        filter 'path matches "USB\.USBHosts\.Host\.[0-9]+\.Device\.[0-9]+\.$" &&
+                (contains("parameters.DeviceClass") ||
+                contains("parameters.DeviceSubClass") ||
+                contains("parameters.DeviceProtocol") ||
+                contains("parameters.ProductID") ||
+                contains("parameters.VendorID"))';
+
+    on event "dm:instance-removed" call usb_device_removed
+        filter 'path matches "USB\.USBHosts\.Host\.[0-9]+\.Device\.$"';
+
+
+    on event "dm:instance-added" call usb_device_interface_added
+        filter 'path matches "USB\.USBHosts\.Host\.[0-9]+\.Device\.[0-9]+\.Configuration\.[0-9]+\.Interface\.$"';
+
+    on event "dm:object-changed" call usb_device_interface_changed
+        filter 'path matches "USB\.USBHosts\.Host\.[0-9]+\.Device\.[0-9]+\.Configuration\.[0-9]+\.Interface\.[0-9]+\.$" &&
+                (contains("parameters.InterfaceClass") ||
+                contains("parameters.InterfaceProtocol") ||
+                contains("parameters.InterfaceSubClass"))';
+
+    on event "dm:instance-removed" call usb_device_interface_removed
+        filter 'path matches "USB\.USBHosts\.Host\.[0-9]+\.Device\.[0-9]+\.Configuration\.[0-9]+\.Interface\.$"';
+
+
+    on event "dm:instance-added" call usb_allowed_device_added
+        filter 'path matches "USB\.USBHosts\.AllowedDevice\.$"';
+
+    on event "dm:object-changed" call usb_allowed_device_changed
+        filter 'path matches "USB\.USBHosts\.AllowedDevice\.[0-9]+\.$" &&
+                (contains("parameters.Enable") ||
+                contains("parameters.DeviceClass") ||
+                contains("parameters.DeviceSubClass") ||
+                contains("parameters.DeviceProtocol") ||
+                contains("parameters.ProductID") ||
+                contains("parameters.VendorID") ||
+                contains("parameters.Interfaces"))';
+
+    on event "dm:instance-removed" call usb_allowed_device_removed
+        filter 'path matches "USB\.USBHosts\.AllowedDevice\."';
+}

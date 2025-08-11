@@ -1,6 +1,11 @@
 %config {
     %global mod-filter-name = "mod-usb-filter";
     %global mod-filter-definition_file = "${mod-filter-name}-definition.odl";
+
+    trace-zones = {
+        "usb-filter" = 400,
+        "filter-dm" = 400
+    };
 }
 
 import "modules/${mod-filter-name}.so" as "${mod-filter-name}";
