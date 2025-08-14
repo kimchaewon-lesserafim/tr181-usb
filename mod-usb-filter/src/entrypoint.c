@@ -3,7 +3,7 @@
 #include <debug/sahtrace_macros.h>
 
 #include "mod_usb_filter.h"
-#include "usb_device_list.h"
+#include "device_list.h"
 
 #define ME "usb-filter"
 
@@ -14,7 +14,7 @@ amxd_dm_t* get_dm(void) {
     return data_model;
 }
 
-static int remove_entry(list_type_t t, usb_device_list_entry_t* entry) { // TODO SMAES change
+static int remove_entry(device_type_t t, usb_device_list_entry_t* entry, UNUSED void* priv) { // TODO SMAES change
     int rv = -1;
 
     when_null(entry, exit);
@@ -37,8 +37,8 @@ int _filter_main(int reason,
         data_model = dm;
         break;
     case 1:
-        usb_device_list_foreach(DEVICE, remove_entry);
-        usb_device_list_foreach(ALLOWED_DEVICE, remove_entry);
+        usb_device_list_foreach(DEVICE, remove_entry, NULL);
+        usb_device_list_foreach(ALLOWED_DEVICE, remove_entry, NULL);
         usb_device_list_clean(DEVICE);
         usb_device_list_clean(ALLOWED_DEVICE);
         break;

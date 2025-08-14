@@ -8,13 +8,26 @@ extern "C"
 
 #include <amxc/amxc.h>
 
+typedef enum _device_type {
+    DEVICE,
+    ALLOWED_DEVICE,
+} device_type_t;
+
 typedef struct usb_device {
     char* device_class;
     char* device_subclass;
     char* device_protocol;
     char* product_id;
     char* vendor_id;
-    char* interfaces;
+    amxc_llist_t* interface_list;
+    device_type_t type;
+
+    // AllowedDevice specific
+    bool enable;
+
+    // Device specific
+    bool authorized;
+    char* sysfs_id;
 } usb_device_t;
 
 typedef struct usb_device_interface {
@@ -23,15 +36,13 @@ typedef struct usb_device_interface {
     char* interface_subclass;
 } usb_device_interface_t;
 
-void create_usb_device(usb_device_t* device, amxc_var_t* parameters);
+usb_device_t* create_usb_device(device_type_t t, amxc_var_t* args);
 void usb_device_clean(usb_device_t* usb_device);
 
-usb_device_interface_t* create_usb_device_interface(const char* interface);
+usb_device_interface_t create_usb_device_interface(const char* interface);
 void usb_device_interface_clean(usb_device_interface_t* interface);
 
-void usb_device_add_interface(usb_device_t* device, usb_device_interface_t* intf);
-void usb_device_change_interface(usb_device_t* device, usb_device_interface_t* old_intf, usb_device_interface_t* new_intf);
-void usb_device_remove_interface(usb_device_t* device, usb_device_interface_t* old_intf);
+void usb_device_change_interface(usb_device_t* device, usb_device_interface_t* old_intf, const amxc_var_t* const new_parameters);
 
 #ifdef __cplusplus
 }

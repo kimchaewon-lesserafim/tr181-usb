@@ -79,6 +79,13 @@
                 counted with DeviceNumberOfEntries;
 
                 /**
+                * A non-volatile handle used to reference this instance. Alias provides a mechanism for an ACS to label this instance for future reference.
+                *
+                * @version 1.0
+                */
+                %unique %key string Alias;
+
+                /**
                  * Device number on USB bus.
                  *
                  * @version 1.0

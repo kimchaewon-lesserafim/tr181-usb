@@ -495,13 +495,12 @@ int device_delete_object(amxd_object_t* host, amxd_object_t* device);
 /**
  * @brief Fill the device object with its system information.
  *
- * @param host Object containing the device.
  * @param device Object pointer.
  * @param connected_port Port to which the device is connected.
  * @param error A returned error code.
  * @return True on success, false on failure.
  */
-int device_set_info(amxd_object_t* host, amxd_object_t* device, amxd_object_t* connected_port, int* error);
+int device_set_info(amxd_trans_t* trans, const char* id, amxd_object_t* connected_port, int* error);
 
 /**
  * @brief Retrieve the device system information and fill the global parameters using this information.
@@ -510,7 +509,7 @@ int device_set_info(amxd_object_t* host, amxd_object_t* device, amxd_object_t* c
  * @param error A returned error code.
  * @return True on success, false on failure.
  */
-int device_get_sysfs_info(char* sysfs_id, int* error);
+int device_get_sysfs_info(const char* sysfs_id, int* error);
 
 /*********************************************************************************
 * Configuration functions
@@ -524,16 +523,7 @@ int device_get_sysfs_info(char* sysfs_id, int* error);
  * @param nb_interfaces Number of interfaces in the configuration.
  * @return A pointer to the created object on success, null on failure.
  */
-amxd_object_t* configuration_create_object(amxd_object_t* device, const char* id, int* error, int nb_interfaces);
-
-/**
- * @brief Delete an instance in USB.USBHosts.Host.*.Device.*.Configuration.
- *
- * @param device Object from which the configuration will be deleted.
- * @param conf Object to be deleted.
- * @return True on success, false on failure.
- */
-int configuration_delete_object(amxd_object_t* device, amxd_object_t* conf);
+int configuration_create_object(amxd_trans_t* trans, const char* sys_fs_id, const char* id, int nb_interfaces);
 
 /**
  * @brief Create a new instance in USB.USBHosts.Host.*.Device.*.Configuration.*.Interface.
@@ -543,16 +533,7 @@ int configuration_delete_object(amxd_object_t* device, amxd_object_t* conf);
  * @param error A returned error code.
  * @return A pointer to the created object on success, null on failure.
  */
-amxd_object_t* interface_create_object(amxd_object_t* conf, const char* id, int* error);
-
-/**
- * @brief Delete an instance in USB.USBHosts.Host.*.Device.*.Configuration.*.Interface.
- *
- * @param conf Object from which the interface will be deleted.
- * @param interface Object to be deleted.
- * @return True on success, false on failure.
- */
-int interface_delete_object(amxd_object_t* conf, amxd_object_t* interface);
+int interface_create_object(amxd_trans_t* trans, const char* id);
 
 /**
  * @brief Set the interface id.
@@ -561,7 +542,7 @@ int interface_delete_object(amxd_object_t* conf, amxd_object_t* interface);
  * @param id Id to be set.
  * @return True on success, false on failure.
  */
-int interface_set_info(amxd_object_t* intf, const char* id);
+int interface_set_info(amxd_trans_t* trans, const char* id);
 
 /*********************************************************************************
 * Controller & RPCs functions

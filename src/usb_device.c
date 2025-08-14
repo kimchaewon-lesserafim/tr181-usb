@@ -92,24 +92,24 @@ amxd_object_t* device_create_object(amxd_object_t* host, amxd_object_t* connecte
     amxc_string_setf(&dev_name, "/dev/%s", name);
     amxd_trans_set_value(cstring_t, &trans, "SysDevName", amxc_string_get(&dev_name, 0));
 
+    device_set_info(&trans, id, connected_port, error);
+
+    // Create configurations
+    if((configuration_value > 0) && (num_interfaces > 0)) {
+        char configuration_id[MAX_ID_SIZE];
+        snprintf(configuration_id, sizeof(configuration_id), "%u", configuration_value);
+        rv = configuration_create_object(&trans, id, configuration_id, num_interfaces);
+    }
+
+    int fd = open("/tmp/usbtrans", O_WRONLY | O_CREAT);
+    amxd_trans_dump(&trans, fd, false);
+    close(fd);
     rv = amxd_trans_apply(&trans, get_dm());
     when_failed_trace(rv, exit, ERROR, "Problem applying data model transaction - %i", rv);
 
     amxc_string_setf(&search, "USB.USBHosts.Host.%d.Device.[SysfsId=='%s']", amxd_object_get_index(host), id);
     device = amxd_dm_findf(get_dm(), "%s", amxc_string_get(&search, 0));
     when_null_trace(device, exit, ERROR, "Problem amxd_dm_findf ");
-
-    device_set_info(host, device, connected_port, error);
-
-    // Create configurations
-    if((configuration_value > 0) && (num_interfaces > 0)) {
-        char configuration_id[MAX_ID_SIZE];
-        snprintf(configuration_id, sizeof(configuration_id), "%u", configuration_value);
-        amxd_object_t* configuration = configuration_create_object(device, configuration_id, error, num_interfaces);
-        if((configuration != NULL) && (*error != 0)) {
-            configuration_delete_object(device, configuration);
-        }
-    }
 
 exit:
     *error = rv;
@@ -128,8 +128,8 @@ exit:
  * @param error The error code.
  * @return int The status of the operation.
  */
-int device_set_info(UNUSED amxd_object_t* host, amxd_object_t* device, amxd_object_t* connected_port, int* error) {
-    if((host == NULL) || (device == NULL) || (connected_port == NULL)) {
+int device_set_info(amxd_trans_t* trans, const char* id, amxd_object_t* connected_port, int* error) {
+    if((connected_port == NULL) || (trans == NULL)) {
         return -1;                                                           // Add null check
     }
     int rv = 0;
@@ -151,47 +151,26 @@ int device_set_info(UNUSED amxd_object_t* host, amxd_object_t* device, amxd_obje
     is_suspended = false;
     is_self_powered = false;
     bool sysfs_fail = true;
-    char* sysfs_id = amxd_object_get_value(cstring_t, device, "SysfsId", NULL);
 
-    if(sysfs_id == NULL) {
+    if(id == NULL) {
         *error |= 1;
         return *error;
     }
     // Get device info from sysfs
-    device_get_sysfs_info(sysfs_id, error);
+    device_get_sysfs_info(id, error);
 
     for(int i = 0; i < SYSFS_GET_MAX_RETRIES; i++) {
         if((num_interfaces < INTERFACE_NUMBER_MAX) && (configuration_value < CONFIGURATION_NUMBER_MAX)) {
             sysfs_fail = false;
             break;
         } else {
-            device_get_sysfs_info(sysfs_id, error);
+            device_get_sysfs_info(id, error);
         }
     }
-    free(sysfs_id);
     if(sysfs_fail) {
         *error |= 1;
         return *error;
     }
-
-    amxd_trans_t trans;
-    amxd_trans_init(&trans);
-    char* device_path = amxd_object_get_path(device, AMXD_OBJECT_INDEXED);
-    if(device_path == NULL) {
-        *error |= 1;
-        return *error;
-    }
-    amxd_trans_select_pathf(&trans, "%s.", device_path);
-    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
-
-    char* connected_port_type = amxd_object_get_value(cstring_t, connected_port, "Type", NULL);
-    if(connected_port_type && (strncmp(connected_port_type, "Device", sizeof("Device") - 1) == 0)) {
-        amxd_trans_set_value(cstring_t, &trans, "Parent", device_path);
-    } else {
-        amxd_trans_set_value(cstring_t, &trans, "Parent", "");
-    }
-    free(connected_port_type);
-    free(device_path);
 
     char* port_path = amxd_object_get_path(connected_port, AMXD_OBJECT_INDEXED);
     if(port_path == NULL) {
@@ -201,31 +180,28 @@ int device_set_info(UNUSED amxd_object_t* host, amxd_object_t* device, amxd_obje
     amxc_string_t usb_port;
     amxc_string_init(&usb_port, 0);
     amxc_string_setf(&usb_port, "Device.%s.", port_path);
-    amxd_trans_set_value(uint32_t, &trans, "Port", amxd_object_get_index(connected_port));
-    amxd_trans_set_value(cstring_t, &trans, "USBPort", amxc_string_get(&usb_port, 0));
-    amxd_trans_set_value(cstring_t, &trans, "DeviceClass", device_class);
-    amxd_trans_set_value(cstring_t, &trans, "DeviceSubClass", device_subclass);
-    amxd_trans_set_value(cstring_t, &trans, "DeviceProtocol", device_protocol);
-    amxd_trans_set_value(cstring_t, &trans, "Manufacturer", manufacturer);
-    amxd_trans_set_value(cstring_t, &trans, "ProductClass", product_class);
-    amxd_trans_set_value(cstring_t, &trans, "SerialNumber", serial_number);
-    amxd_trans_set_value(cstring_t, &trans, "USBVersion", usb_version);
-    amxd_trans_set_value(uint32_t, &trans, "DeviceNumber", device_number);
-    amxd_trans_set_value(uint32_t, &trans, "DeviceVersion", device_version);
-    amxd_trans_set_value(uint32_t, &trans, "ProductID", product_id);
-    amxd_trans_set_value(uint32_t, &trans, "VendorID", vendor_id);
-    amxd_trans_set_value(bool, &trans, "IsSuspended", is_suspended);
-    amxd_trans_set_value(bool, &trans, "IsSelfPowered", is_self_powered);
-    amxd_trans_set_value(uint32_t, &trans, "MaxChildren", max_children);
-    amxd_trans_set_value(cstring_t, &trans, "Rate", rate);
+    amxd_trans_set_value(uint32_t, trans, "Port", amxd_object_get_index(connected_port));
+    amxd_trans_set_value(cstring_t, trans, "USBPort", amxc_string_get(&usb_port, 0));
+    amxd_trans_set_value(cstring_t, trans, "DeviceClass", device_class);
+    amxd_trans_set_value(cstring_t, trans, "Parent", "");
+    amxd_trans_set_value(cstring_t, trans, "DeviceSubClass", device_subclass);
+    amxd_trans_set_value(cstring_t, trans, "DeviceProtocol", device_protocol);
+    amxd_trans_set_value(cstring_t, trans, "Manufacturer", manufacturer);
+    amxd_trans_set_value(cstring_t, trans, "ProductClass", product_class);
+    amxd_trans_set_value(cstring_t, trans, "SerialNumber", serial_number);
+    amxd_trans_set_value(cstring_t, trans, "USBVersion", usb_version);
+    amxd_trans_set_value(uint32_t, trans, "DeviceNumber", device_number);
+    amxd_trans_set_value(uint32_t, trans, "DeviceVersion", device_version);
+    amxd_trans_set_value(uint32_t, trans, "ProductID", product_id);
+    amxd_trans_set_value(uint32_t, trans, "VendorID", vendor_id);
+    amxd_trans_set_value(bool, trans, "IsSuspended", is_suspended);
+    amxd_trans_set_value(bool, trans, "IsSelfPowered", is_self_powered);
+    amxd_trans_set_value(uint32_t, trans, "MaxChildren", max_children);
+    amxd_trans_set_value(cstring_t, trans, "Rate", rate);
     free(port_path);
     amxc_string_clean(&usb_port);
-    rv = amxd_trans_apply(&trans, get_dm());
-    when_failed_trace(rv, exit, ERROR, "Problem applying data model transaction - %i", rv);
 
-exit:
     *error |= rv;
-    amxd_trans_clean(&trans);
     return *error;
 }
 
@@ -236,7 +212,7 @@ exit:
  * @param error The error code.
  * @return int The status of the operation.
  */
-int device_get_sysfs_info(char* sysfs_id, int* error) {
+int device_get_sysfs_info(const char* sysfs_id, int* error) {
     if(sysfs_id == NULL) {
         return -1;                   // Add null check
     }

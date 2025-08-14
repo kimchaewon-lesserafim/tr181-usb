@@ -15,7 +15,7 @@
     };
 
     trace-zones = {
-        "usb" =           "${default_trace_zone_level}",
+        "usb" =           400,
         "usbcontroller" = "${default_trace_zone_level}",
         "port" =          "${default_trace_zone_level}",
         "host" =          "${default_trace_zone_level}",

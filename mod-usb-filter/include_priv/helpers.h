@@ -6,7 +6,7 @@ extern "C"
 {
 #endif
 
-#include "usb_device.h"
+#include "device.h"
 
 #include <stdbool.h>
 
@@ -14,10 +14,11 @@ extern "C"
 #define STR_EMPTY(x) (((x) == NULL) || ((x)[0] == '\0'))
 
 char* set_hex_value(const char* src);
+char* int_to_hex_value(uint32_t i);
+
 bool is_valid_hex_number(char* allowed_str, char* value);
 
 bool is_valid_interface(usb_device_interface_t* allowed_intf, usb_device_interface_t* value);
-bool is_equal_interface(usb_device_interface_t* intf1, usb_device_interface_t* intf2);
 
 #ifdef __cplusplus
 }

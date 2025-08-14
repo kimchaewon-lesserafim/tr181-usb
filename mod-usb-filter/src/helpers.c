@@ -2,9 +2,13 @@
 
 #include <amxc/amxc.h>
 #include <amxc/amxc_macros.h>
+#include <debug/sahtrace.h>
+#include <debug/sahtrace_macros.h>
 
 #include <ctype.h>
 #include <string.h>
+
+#define ME "helpers"
 
 char* set_hex_value(const char* src) {
     amxc_string_t value;
@@ -29,10 +33,27 @@ exit:
     return result;
 }
 
+char* int_to_hex_value(uint32_t i) {
+    char* result = NULL;
+    char buffer[5];
+
+    when_true(i > 0xFFFF, exit);
+    when_false(sprintf(buffer, "%X", i) > 0, exit);
+    result = set_hex_value(buffer);
+
+exit:
+    if(result == NULL) {
+        result = strdup("");
+    }
+
+    return result;
+}
+
 bool is_valid_hex_number(char* allowed_str, char* value) {
     bool valid = false;
     size_t i = 0;
 
+    when_null(allowed_str, exit);
     when_str_empty_status(allowed_str, exit, valid = true);
     when_true_status(strcmp(allowed_str, "*") == 0, exit, valid = true);
     when_true_status(strcmp(allowed_str, value) == 0, exit, valid = true);
@@ -53,24 +74,21 @@ exit:
 bool is_valid_interface(usb_device_interface_t* allowed_intf, usb_device_interface_t* value) {
     bool valid = false;
 
-    when_false(is_valid_hex_number(allowed_intf->interface_class, value->interface_class), exit);
-    when_false(is_valid_hex_number(allowed_intf->interface_subclass, value->interface_subclass), exit);
+    when_null_trace(allowed_intf, exit, ERROR, "AllowedIntf NULL");
+    when_null_trace(value, exit, ERROR, "Value NULL");
+
+    SAH_TRACEZ_ERROR(ME, "SMAES: is_valid_interface interface_class %s ?= %s", allowed_intf->interface_class, value->interface_class);
+    SAH_TRACEZ_ERROR(ME, "SMAES: is_valid_interface interface_subclass %s ?= %s", allowed_intf->interface_subclass, value->interface_subclass);
+    SAH_TRACEZ_ERROR(ME, "SMAES: is_valid_interface interface_protocol %s ?= %s", allowed_intf->interface_protocol, value->interface_protocol);
+
+    when_false_trace(is_valid_hex_number(allowed_intf->interface_class, value->interface_class), exit, ERROR, "InterfaceClass not valid");          // TODO SMAES: remove trace);
+    when_false_trace(is_valid_hex_number(allowed_intf->interface_subclass, value->interface_subclass), exit, ERROR, "InterfaceSubClass not valid"); // TODO SMAES: remove trace);
 
     valid = is_valid_hex_number(allowed_intf->interface_protocol, value->interface_protocol);
+    if(!valid) {
+        SAH_TRACEZ_ERROR(ME, "InterfaceProtocol not valid");
+    }
 
 exit:
     return valid;
-}
-
-bool is_equal_interface(usb_device_interface_t* intf1, usb_device_interface_t* intf2) {
-    bool equal = false;
-
-    when_true_status(intf1 == NULL && intf2 == NULL, exit, equal = true);
-
-    equal = (intf1->interface_class == intf2->interface_class &&
-             intf1->interface_subclass == intf2->interface_subclass &&
-             intf1->interface_protocol == intf2->interface_protocol);
-
-exit:
-    return equal;
 }
