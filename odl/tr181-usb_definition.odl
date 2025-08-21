@@ -35,9 +35,34 @@
          * @version 1.0
          */            
         %protected void addBus(%in string busnum, %in string usbversion, %in string usbtype);
+
+        /**
+        * Only modules that are added to this comma separated list can be configured
+        * in the USB.PowerController or USB.Port.{i}.PowerController parameters.
+        * The name used should be the name of the so file without the extension.
+        *
+        * @version 1.0
+        */
+        %persistent %protected %read-only csv_string SupportedPWRControllers = "mod-pwr-dummy";
+
+        /**
+        * Name of the module responsible for implementing the power logic.
+        * This parameter can be empty.
+        *
+        * @version 1.0
+        */
+        %protected string PowerController = "mod-pwr-dummy" {
+            on action validate call check_is_empty_or_in "USB.SupportedPWRControllers";
+        }
     }
 }
 
 include "tr181-usb_interface.odl";
 include "tr181-usb_usbhosts.odl";
 include "tr181-usb_port.odl";
+
+%populate {
+    // Port events
+    on event "dm:instance-added" call usb_port_added
+        filter 'path == "USB.Port."';
+}

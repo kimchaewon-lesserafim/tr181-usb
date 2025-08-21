@@ -11,6 +11,7 @@
 ****************************************************************************/
 #include "usb.h"
 #include "usb-dm.h"
+#include "usb-pwr-utils.h"
 
 #define ME "usb"
 
@@ -244,4 +245,30 @@ void _print_event(const char* const sig_name,
         fflush(stdout);
         amxc_var_dump(data, STDOUT_FILENO);
     }
+}
+
+void _usb_port_added(UNUSED const char* const sig_name,
+                     const amxc_var_t* const data,
+                     UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
+    int rv = -1;
+    amxd_dm_t* dm = get_dm();
+    amxd_object_t* port_templ_obj = amxd_dm_signal_get_object(dm, data);
+    amxd_object_t* port_obj = NULL;
+    const char* name = GETP_CHAR(data, "parameters.Name");
+
+    when_null_trace(port_templ_obj, exit, ERROR, "Could not get template object");
+    port_obj = amxd_object_get_instance(port_templ_obj, NULL, GET_UINT32(data, "index"));
+    when_null_trace(port_obj, exit, ERROR, "Could not get the added instance");
+
+    when_not_null(port_obj->priv, exit);
+
+    rv = dm_usb_soc_set_pwr(name);
+    if(rv != 0) {
+        SAH_TRACEZ_ERROR(ME, "Failed to write PowerState for '%s'", name);
+    }
+
+exit:
+    SAH_TRACEZ_OUT(ME);
+    return;
 }

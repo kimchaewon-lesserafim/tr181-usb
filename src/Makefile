@@ -35,7 +35,7 @@ else
 endif
 
 LDFLAGS += $(STAGING_LIBDIR) -shared -fPIC
-LDFLAGS += -lamxb -lamxc -lamxd -lamxo -lamxp -lsahtrace -lsysfs -lbsd
+LDFLAGS += -lamxb -lamxc -lamxd -lamxo -lamxp -lamxm -lsahtrace -lsysfs -lbsd
 
 
 # targets

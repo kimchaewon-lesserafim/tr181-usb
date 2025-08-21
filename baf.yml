@@ -36,12 +36,14 @@ makefiles:
     - directory: "hotplug2usb/src"
     - directory: "mdev2usb/src"
       only: CONFIG_AMX_TR181_USB_BUSYBOX_MDEV_OPTIONS
+    - directory: "mod-pwr-dummy/src"
   clean:
     - directory: "src"
     - directory: "test"
     - directory: "doc"
     - directory: "hotplug2usb/src"
     - directory: "mdev2usb/src"
+    - directory: "mod-pwr-dummy/src"
   doc:
     - directory: "doc"
       target: "doc"
@@ -49,6 +51,10 @@ makefiles:
     - directory: "test"
       target: "run"
     - directory: "test"
+      target: "coverage"
+    - directory: "mod-pwr-dummy/test"
+      target: "run"
+    - directory: "mod-pwr-dummy/test"
       target: "coverage"
 
 artifacts:
@@ -59,6 +65,10 @@ artifacts:
   - source: "output/$(MACHINE)/event2usb"
     destination: "/usr/bin/event2usb"
     permissions: "0766"
+    version: False
+  - source: "output/$(MACHINE)/mod-pwr-dummy.so"
+    destination: "/usr/lib/amx/$(COMPONENT)/modules/mod-pwr-dummy.so"
+    permissions: "0644"
     version: False
 
   - source: "odl/$(COMPONENT).odl"

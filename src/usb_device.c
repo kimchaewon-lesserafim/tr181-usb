@@ -84,7 +84,6 @@ amxd_object_t* device_create_object(amxd_object_t* host, amxd_object_t* connecte
     amxc_string_init(&search, 0);
     amxc_string_init(&dev_name, 0);
     amxd_trans_init(&trans);
-
     SAH_TRACEZ_NOTICE(ME, "Create Host.%d.Device %s (on Port %d)...", amxd_object_get_index(host), id, amxd_object_get_index(connected_port));
     amxd_trans_select_pathf(&trans, "USB.USBHosts.Host.%d.Device.", amxd_object_get_index(host));
     amxd_trans_add_inst(&trans, 0, NULL);

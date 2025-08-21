@@ -289,6 +289,7 @@ extern "C" {
 #include <amxd/amxd_types.h>
 #include <amxd/amxd_object.h>
 #include <amxd/amxd_transaction.h>
+#include <amxd/amxd_action.h>
 #include <amxo/amxo.h>
 #include <amxb/amxb.h>
 #include <amxm/amxm.h>
@@ -313,6 +314,15 @@ extern "C" {
 #define ERR_PORT_ALREADY_EXISTS     6
 #define ERR_PORT_ALREADY_CONNECTED  7
 #define ERR_ID_TOO_LONG             8
+
+// Power Management Controller
+#define PWR_CTRL "PowerController"
+
+// Name of the module namespace that you want to use to execute the functions
+#define MOD_PWR_CTRL "pwr-ctrl"
+
+// Define the name of the module to be used when the controllers fail to load
+#define DUMMY_PWR_MOD_NAME "mod-pwr-dummy"
 
 #define HOSTPORT_VOID_ID            ""
 

@@ -19,5 +19,5 @@ CFLAGS += -Werror -Wall -Wextra -Wno-attributes\
 
 LDFLAGS += -fkeep-inline-functions -fkeep-static-functions \
 		   $(shell pkg-config --libs cmocka) \
-		   -lamxb -lamxc -lamxd -lamxo -lamxp -lamxj -lamxut -ldl -lsahtrace -lpthread -lsysfs -lbsd
+		   -lamxb -lamxm -lamxc -lamxd -lamxo -lamxp -lamxj -lamxut -ldl -lsahtrace -lpthread -lsysfs -lbsd
 

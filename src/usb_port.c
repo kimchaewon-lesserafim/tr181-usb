@@ -10,6 +10,7 @@
 **
 ****************************************************************************/
 #include "usb.h"
+#include "usb-pwr-utils.h"
 
 #define ME "port"
 
@@ -165,6 +166,11 @@ amxd_object_t* port_create_object(const char* id, const char* type, int* error, 
 
     rv = amxd_trans_apply(&trans, get_dm());
     when_failed_trace(rv, exit, ERROR, "Problem applying data model transaction - %i", rv);
+
+    rv = dm_usb_soc_set_pwr(amxc_string_get(&search, 0));
+    if(rv != 0) {
+        SAH_TRACEZ_ERROR(ME, "Failed to write PowerStatus for '%s'", amxc_string_get(&search, 0));
+    }
 
     amxc_string_setf(&search, "USB.Port.[Name=='%s']", amxc_string_get(&search, 0));
     port = amxd_dm_findf(get_dm(), "%s", amxc_string_get(&search, 0));
