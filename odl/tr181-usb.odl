@@ -20,7 +20,10 @@
         "port" =          "${default_trace_zone_level}",
         "host" =          "${default_trace_zone_level}",
         "device" =        "${default_trace_zone_level}",
-        "configuration" = "${default_trace_zone_level}"
+        "configuration" = "${default_trace_zone_level}",
+        "pwr" =           "${default_trace_zone_level}",
+        "utils" =         "${default_trace_zone_level}",
+        "mod-pwr-dummy" = "${default_trace_zone_level}"
     };
 
     privileges = {

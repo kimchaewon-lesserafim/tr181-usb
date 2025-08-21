@@ -101,6 +101,10 @@ void _print_event(const char* const sig_name,
                   const amxc_var_t* const data,
                   void* const priv);
 
+void _usb_port_added(const char* const sig_name,
+                     const amxc_var_t* const data,
+                     void* const priv);
+
 #ifdef __cplusplus
 }
 #endif
